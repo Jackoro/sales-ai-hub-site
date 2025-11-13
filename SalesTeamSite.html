@@ -1,0 +1,2363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales AI Solution Hub</title>
+    <!-- ***** FIX: Corrected Tailwind CSS link ***** -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --theme-primary-100: #e0e7ff; /* indigo-100 */
+            --theme-primary-200: #c7d2fe; /* indigo-200 */
+            --theme-primary-600: #4f46e5; /* indigo-600 */
+            --theme-primary-700: #4338ca; /* indigo-700 */
+            --theme-primary-800: #3730a3; /* indigo-800 */
+            
+            --theme-secondary-100: #ccfbf1; /* teal-100 */
+            --theme-secondary-200: #99f6e4; /* teal-200 */
+            --theme-secondary-600: #0d9488; /* teal-600 */
+            --theme-secondary-700: #0f766e; /* teal-700 */
+            --theme-secondary-800: #115e59; /* teal-800 */
+        }
+        
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6; /* gray-100 */
+            color: #1f2937; /* gray-800 */
+            transition: background-color 0.3s ease;
+        }
+
+        /* Base app container style */
+        #app {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- THEME STYLES --- */
+        
+        /* Theme 1: All Workflows (Indigo) */
+        body.theme-workflows {
+            --page-bg: var(--theme-primary-100);
+            --header-bg: var(--theme-primary-800);
+            --header-text: var(--theme-primary-100);
+            --tab-active-bg: white;
+            --tab-active-text: var(--theme-primary-700);
+            --tab-inactive-bg: var(--theme-primary-700);
+            --tab-inactive-text: var(--theme-primary-200);
+            --search-border: var(--theme-primary-600);
+            --search-focus-ring: var(--theme-primary-600);
+            --category-header-text: var(--theme-primary-600);
+            --category-header-border: var(--theme-primary-200);
+            --card-bg: white;
+            --card-shadow-hover: var(--theme-primary-200);
+            --card-icon-bg: var(--theme-primary-100);
+            --card-icon-color: var(--theme-primary-700);
+        }
+
+        /* Theme 2: Training Plan (Teal) */
+        body.theme-training {
+            --page-bg: var(--theme-secondary-100);
+            --header-bg: var(--theme-secondary-800);
+            --header-text: var(--theme-secondary-100);
+            --tab-active-bg: white;
+            --tab-active-text: var(--theme-secondary-700);
+            --tab-inactive-bg: var(--theme-secondary-700);
+            --tab-inactive-text: var(--theme-secondary-200);
+            --search-border: var(--theme-secondary-600);
+            --search-focus-ring: var(--theme-secondary-600);
+            --category-header-text: var(--theme-secondary-600);
+            --category-header-border: var(--theme-secondary-200);
+            --card-bg: white;
+            --card-shadow-hover: var(--theme-secondary-200);
+            --card-icon-bg: var(--theme-secondary-100);
+            --card-icon-color: var(--theme-secondary-700);
+        }
+        
+        /* --- GENERAL PAGE ELEMENTS --- */
+
+        .page {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+        
+        .page.active {
+            display: flex;
+        }
+
+        .solution-header {
+            background-color: var(--header-bg);
+            color: var(--header-text);
+            /* Increased padding to prevent clipping */
+            padding: 3rem 2rem;
+            border-bottom-left-radius: 2rem;
+            border-bottom-right-radius: 2rem;
+        }
+        
+        .solution-header h1 {
+            font-size: 2.25rem; /* 3xl */
+            font-weight: 700;
+        }
+        
+        .solution-header p {
+            /* Responsive text size */
+            font-size: 1.125rem; /* lg */
+            opacity: 0.9;
+        }
+        @media (min-width: 768px) {
+            .solution-header p {
+                font-size: 1.25rem; /* xl */
+            }
+        }
+
+        /* Breadcrumbs */
+        .breadcrumbs {
+            margin-bottom: 1rem;
+            font-size: 0.875rem; /* text-sm */
+            color: #4b5563; /* gray-600 */
+        }
+        
+        .breadcrumbs a {
+            color: var(--theme-primary-600);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .breadcrumbs a:hover {
+            color: var(--theme-primary-800);
+        }
+        
+        .breadcrumbs span {
+            margin: 0 0.5rem;
+            color: #9ca3af; /* gray-400 */
+        }
+
+        /* Base Card Style */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem; /* lg */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            box-shadow: 0 10px 15px -3px var(--card-shadow-hover), 0 4px 6px -4px var(--card-shadow-hover);
+            transform: translateY(-4px);
+        }
+
+        /* --- HOMEPAGE SPECIFIC (DASHBOARD) --- */
+        
+        #page-home {
+            background-color: var(--page-bg);
+            transition: background-color 0.3s ease;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem; /* md */
+            font-weight: 600;
+            font-size: 0.875rem; /* sm */
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .tab-button.active {
+            background-color: var(--tab-active-bg);
+            color: var(--tab-active-text);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-button.inactive {
+            background-color: var(--tab-inactive-bg);
+            color: var(--tab-inactive-text);
+        }
+        
+        .tab-button.inactive:hover {
+            background-color: var(--tab-active-bg);
+            color: var(--tab-active-text);
+        }
+        
+        .search-bar {
+            border: 2px solid var(--search-border);
+            transition: all 0.2s;
+        }
+        
+        .search-bar:focus {
+            box-shadow: 0 0 0 3px var(--search-focus-ring);
+            outline: none;
+            border-color: var(--search-focus-ring);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Workflow Solution Card (Homepage) */
+        .workflow-category-header {
+            font-size: 1.25rem; /* xl */
+            font-weight: 600;
+            padding-bottom: 0.75rem;
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--category-header-text);
+            border-bottom: 2px solid var(--category-header-border);
+        }
+        
+        /* Default state (hidden) */
+        .solution-card, .timeline-item {
+            opacity: 0;
+        }
+
+        /* --- THEME 1: All Workflows (Indigo) --- */
+        body.theme-workflows .solution-card {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        /* Stagger card animation */
+        body.theme-workflows .searchable-content .grid {
+            --stagger-delay: 50ms;
+        }
+        body.theme-workflows .solution-card:nth-child(1) { animation-delay: calc(1 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(2) { animation-delay: calc(2 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(3) { animation-delay: calc(3 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(4) { animation-delay: calc(4 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(5) { animation-delay: calc(5 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(6) { animation-delay: calc(6 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(7) { animation-delay: calc(7 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(8) { animation-delay: calc(8 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(9) { animation-delay: calc(9 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(10) { animation-delay: calc(10 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(11) { animation-delay: calc(11 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(12) { animation-delay: calc(12 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(13) { animation-delay: calc(13 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(14) { animation-delay: calc(14 * var(--stagger-delay)); }
+        body.theme-workflows .solution-card:nth-child(15) { animation-delay: calc(15 * var(--stagger-delay)); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- THEME 2: Training Plan (Teal) --- */
+        body.theme-training .timeline-item {
+            animation: slideInLeft 0.5s ease-out forwards;
+        }
+        
+        /* Stagger timeline animation */
+        body.theme-training .timeline-item:nth-child(1) { animation-delay: 0.1s; }
+        body.theme-training .timeline-item:nth-child(2) { animation-delay: 0.2s; }
+        body.theme-training .timeline-item:nth-child(3) { animation-delay: 0.3s; }
+        body.theme-training .timeline-item:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Training Plan Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2.5rem; /* Space for the line and icons */
+            border-left: 4px solid var(--theme-secondary-200);
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-icon {
+            position: absolute;
+            left: -3.5rem;
+            top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px; /* full */
+            background-color: white;
+            border: 4px solid var(--theme-secondary-200);
+        }
+        
+        .timeline-icon-inner {
+            width: 1.5rem;
+            height: 1.5rem;
+            background-color: var(--theme-secondary-600);
+            border-radius: 9999px; /* full */
+        }
+        
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        /* --- CATEGORY & SOLUTION PAGES --- */
+
+        .page-content {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            margin: -3rem 2rem 2rem 2rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+            flex-grow: 1;
+        }
+        
+        /* Category Page Card */
+        .category-card {
+            display: block;
+            padding: 1.5rem; /* Increased padding */
+        }
+        
+        .category-card .icon-container {
+            flex-shrink: 0;
+            width: 3rem; /* 12 */
+            height: 3rem; /* 12 */
+            border-radius: 0.5rem; /* md */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-icon-bg);
+            color: var(--card-icon-color);
+        }
+        
+        .category-card .icon-container svg {
+            width: 1.75rem; /* 7 */
+            height: 1.75rem; /* 7 */
+        }
+
+        .category-card h3 {
+            font-size: 1.125rem; /* xl */
+            font-weight: 600;
+            color: #1f2937; /* gray-800 */
+        }
+        
+        .category-card p {
+            font-size: 0.875rem; /* sm */
+            color: #4b5563; /* gray-600 */
+            line-height: 1.4;
+        }
+
+        /* Solution Page Specifics */
+        .solution-table {
+            width: 100%;
+            margin: 1.5rem 0;
+            border-collapse: collapse;
+        }
+        
+        .solution-table th, .solution-table td {
+            border: 1px solid #e5e7eb; /* gray-200 */
+            padding: 1rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        
+        .solution-table th {
+            background-color: #f9fafb; /* gray-50 */
+            font-weight: 600;
+            width: 50%;
+        }
+        
+        .tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+        }
+        
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px; /* full */
+            font-weight: 500;
+            font-size: 0.75rem; /* xs */
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .tag-role { background-color: #dbf4ff; color: #005a8a; } /* blue */
+        .tag-tool { background-color: #d1fae5; color: #065f46; } /* green */
+        .tag-phase { background-color: #fee2e2; color: #991b1b; } /* red */
+        
+        .solution-hr {
+            border-top: 2px solid #e5e7eb; /* gray-200 */
+            margin: 2rem 0;
+        }
+        
+        .solution-h2 {
+            font-size: 1.75rem; /* 2xl */
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        
+        .solution-h3 {
+            font-size: 1.25rem; /* xl */
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .solution-content p, .solution-content ul, .solution-content ol {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #374151; /* gray-700 */
+            margin-bottom: 1rem;
+        }
+        
+        .solution-content ul, .solution-content ol {
+            padding-left: 1.5rem;
+        }
+        
+        .solution-content li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .solution-content code {
+            background-color: #f3f4f6; /* gray-100 */
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-family: 'Menlo', 'monospace';
+            font-size: 0.9em;
+        }
+        
+        .solution-content pre {
+            background-color: #1f2937; /* gray-800 */
+            color: #f9fafb; /* gray-50 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-family: 'Menlo', 'monospace';
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .pro-tip {
+            background-color: #fefce8; /* yellow-50 */
+            border: 1px solid #fde047; /* yellow-300 */
+            border-left-width: 4px;
+            border-left-color: #facc15; /* yellow-400 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        .pro-tip strong {
+            color: #ca8a04; /* yellow-600 */
+            font-weight: 600;
+        }
+        
+        .pro-tip p {
+            color: #a16207; /* yellow-700 */
+            margin: 0.5rem 0 0 0;
+        }
+
+        /* --- SVG Icons --- */
+        .icon {
+            flex-shrink: 0;
+            width: 3rem; /* 12 */
+            height: 3rem; /* 12 */
+            border-radius: 0.5rem; /* md */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--card-icon-bg);
+            color: var(--card-icon-color);
+        }
+        .icon svg {
+            width: 1.75rem; /* 7 */
+            height: 1.75rem; /* 7 */
+            stroke-width: 1.5;
+        }
+
+        /* --- SEARCH --- */
+        .searchable-content .hidden-by-search {
+            display: none;
+        }
+        
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+            color: #4b5563; /* gray-600 */
+        }
+        
+        .no-results.show {
+            display: block;
+        }
+        
+        /* --- AI HELPER CHAT WIDGET --- */
+        #chat-widget-button {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            z-index: 50;
+        }
+        
+        #chat-widget-button button {
+            width: 4rem;
+            height: 4rem;
+            background-color: var(--theme-primary-700);
+            transition: all 0.3s ease;
+        }
+        
+        #chat-widget-button button:hover {
+            transform: scale(1.1);
+            background-color: var(--theme-primary-800);
+        }
+
+        #chat-modal {
+            position: fixed;
+            bottom: 6rem; /* 1.5rem (button) + 4rem (button height) + 0.5rem (spacing) */
+            right: 1.5rem;
+            z-index: 50;
+            width: 100%;
+            max-width: 28rem; /* md */
+            max-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease-out;
+            visibility: hidden;
+        }
+        
+        #chat-modal.show {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+        
+        #chat-log {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .chat-message {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            line-height: 1.5;
+            max-width: 90%;
+        }
+        
+        .chat-message.bot {
+            background-color: #f3f4f6; /* gray-100 */
+            color: #1f2937; /* gray-800 */
+            align-self: flex-start;
+        }
+        
+        .chat-message.user {
+            background-color: var(--theme-primary-700);
+            color: white;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        
+        .chat-message a {
+            color: var(--theme-primary-600);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+        
+        .chat-message a:hover {
+            color: var(--theme-primary-800);
+        }
+        
+        .chat-message ul {
+            list-style-type: disc;
+            padding-left: 1.25rem;
+            margin-top: 0.5rem;
+        }
+        
+        .chat-message li {
+            margin-bottom: 0.25rem;
+        }
+        
+        .chat-message.typing {
+            font-style: italic;
+            color: #6b7280; /* gray-500 */
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+    </style>
+</head>
+<body class="theme-workflows">
+
+    <div id="app">
+
+        <!-- ===================================================================== -->
+        <!-- ========================== HOME PAGE ================================ -->
+        <!-- ===================================================================== -->
+        <div id="page-home" class="page active">
+            <!-- Header -->
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1 class="text-4xl font-bold">Sales AI Solution Hub</h1>
+                    <p class="mt-2 opacity-90">Your guide to automating tasks and winning deals with AI.</p>
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="w-full max-w-5xl mx-auto p-6 md:p-8 flex-grow">
+                
+                <!-- Search Bar -->
+                <div class="relative mb-6">
+                    <input type="text" id="search-input" placeholder="Search for a solution (e.g., 'QBR', 'email', 'research')..." class="w-full p-4 pl-12 text-lg border-2 rounded-lg search-bar">
+                    <svg class="absolute w-6 h-6 text-gray-400 left-4 top-1/2 -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+
+                <!-- Tab Controls -->
+                <div class="flex items-center justify-center space-x-2">
+                    <button id="tab-btn-workflows" class="tab-button active">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="inline w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                        All Workflow Solutions
+                    </button>
+                    <button id="tab-btn-training" class="tab-button inactive">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="inline w-5 h-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002-2h2a2 2 0 002 2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                        </svg>
+                        Training Plan
+                    </button>
+                </div>
+
+                <!-- Tab Content: All Workflows -->
+                <div id="tab-content-workflows" class="tab-content active searchable-content mt-8">
+                    
+                    <h2 class="workflow-category-header">Research & Analysis</h2>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <a href="#page-solution-trending-brands" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Identify Trending Brands</h3>
+                                <p>Find 'what's hot' by analyzing blogs and social feeds.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-competitor-scraping" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Analyze Competitor Activity</h3>
+                                <p>Scrape and analyze competitor's exclusive content.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-competitor-offers" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Recommend Custom Offers</h3>
+                                <p>Cross-reference competitor offers with historical brand data.</p>
+                            </div>
+                        </a>
+                    </div>
+                    
+                    <h2 class="workflow-category-header">Automation & Efficiency</h2>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <a href="#page-solution-scheduled-ads" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Draft Scheduled Ad Emails</h3>
+                                <p>Automate the repetitive 'Scheduled Ads' email workflow.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-asset-creation" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Creative Asset Briefing</h3>
+                                <p>Auto-generate briefs for creative assets and packages.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-crm-entry" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Automate CRM Data Entry</h3>
+                                <p>Summarize call notes and automatically update CRM fields.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-merchant-onboarding" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Triage Merchant Onboarding</h3>
+                                <p>Screen and categorize initial merchant onboarding requests.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-new-package-comms" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Draft New Package Comms</h3>
+                                <p>Create email templates for new ad packages and opportunities.</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <h2 class="workflow-category-header">Reporting & Client Management</h2>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <a href="#page-solution-performance-alerts" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Merchant Performance Alerts</h3>
+                                <p>Analyze data to find poor performers and CPAi anomalies.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-qbr" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>AI-Assisted QBR Deck Prep</h3>
+                                <p>Find the 'story' in performance data for client QBRs.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-upsell-assistant" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8C10.89 8 9.92.402 9.401 1M12 20c-1.657 0-3-.895-3-2s1.343-2 3-2 3-.895 3-2-1.343-2-3-2m0 8c1.11 0 2.08-.402 2.599-1M12 20C10.89 20 9.92-.402 9.401-1M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Portfolio Upsell Assistant</h3>
+                                <p>Identify upsell opportunities based on inventory and data.</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <h2 class="workflow-category-header">Strategy & Forecasting</h2>
+                    <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                        <a href="#page-solution-analyze-calls" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Analyze Sales Call Transcripts</h3>
+                                <p>Extract objections, next steps, and sentiment from calls.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-at-risk-deals" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Identify "At-Risk" Pipeline Deals</h3>
+                                <p>Find deals in your pipeline that lack recent activity or updates.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-summarize-client-brief" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Summarize Client Briefs</h3>
+                                <p>Quickly extract key info, budget, and KPIs from client emails.</p>
+                            </div>
+                        </a>
+                        <a href="#page-solution-content-flagging" class="card solution-card category-card flex items-start space-x-4">
+                            <div class="icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" /></svg>
+                            </div>
+                            <div class="flex-1">
+                                <h3>Flag Fake Content</h3>
+                                <p>Automate the flagging of fake content on managed accounts.</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div id="no-results" class="no-results">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 mx-auto text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <h3 class="mt-2 text-xl font-medium text-gray-500">No Solutions Found</h3>
+                        <p class="mt-1 text-sm text-gray-400">Try adjusting your search terms.</p>
+                    </div>
+
+                </div>
+
+                <!-- Tab Content: Training Plan -->
+                <div id="tab-content-training" class="tab-content mt-12">
+                    <div class="max-w-2xl mx-auto">
+                        <div class="timeline">
+                            
+                            <!-- Timeline Item: Super Easy Wins -->
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <div class="timeline-icon-inner"></div>
+                                </div>
+                                <a href="#page-category-0" class="card category-card block">
+                                    <span class="text-xs font-semibold tracking-wider uppercase text-gray-500">Getting Started</span>
+                                    <h3 class="text-xl font-bold text-gray-800 mt-1">Super Easy Wins</h3>
+                                    <p class="mt-2 text-gray-600">Start here. These are simple, 5-minute tasks to build confidence and show the immediate power of AI.</p>
+                                </a>
+                            </div>
+
+                            <!-- Timeline Item: Phase 1 -->
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <div class="timeline-icon-inner"></div>
+                                </div>
+                                <a href="#page-category-1" class="card category-card block">
+                                    <span class="text-xs font-semibold tracking-wider uppercase text-gray-500">Phase 1</span>
+                                    <h3 class="text-xl font-bold text-gray-800 mt-1">Quick Wins & Research</h3>
+                                    <p class="mt-2 text-gray-600">Learn to use AI for high-effort research and reporting tasks that you already do today, just much faster.</p>
+                                </a>
+                            </div>
+
+                            <!-- Timeline Item: Phase 2 -->
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <div class="timeline-icon-inner"></div>
+                                </div>
+                                <a href="#page-category-2" class="card category-card block">
+                                    <span class="text-xs font-semibold tracking-wider uppercase text-gray-500">Phase 2</span>
+                                    <h3 class="text-xl font-bold text-gray-800 mt-1">Automation & Efficiency</h3>
+                                    <p class="mt-2 text-gray-600">Move from one-off tasks to automating repetitive workflows, like drafting emails and briefing creative teams.</p>
+                                </a>
+                            </div>
+
+                            <!-- Timeline Item: Phase 3 -->
+                            <div class="timeline-item">
+                                <div class="timeline-icon">
+                                    <div class="timeline-icon-inner"></div>
+                                </div>
+                                <a href="#page-category-3" class="card category-card block">
+                                    <span class="text-xs font-semibold tracking-wider uppercase text-gray-500">Phase 3</span>
+                                    <h3 class="text-xl font-bold text-gray-800 mt-1">Advanced AI Strategy</h3>
+                                    <p class="mt-2 text-gray-600">Leverage AI for complex strategic tasks: analyzing call transcripts, finding at-risk deals, and identifying upsells.</p>
+                                </a>
+                            </div>
+                            
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- ===================== CATEGORY PAGES (4) ============================ -->
+        <!-- ===================================================================== -->
+        
+        <!-- Category Page: Super Easy Wins -->
+        <div id="page-category-0" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Super Easy Wins</h1>
+                    <p>Start here. These are simple, 5-minute tasks to build confidence.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a>
+                    <span>/</span>
+                    <a href="#">Training Plan</a>
+                    <span>/</span>
+                    <span>Super Easy Wins</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <a href="#page-solution-summarize-client-brief" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <div>
+                            <h3>Summarize Client Briefs & Emails</h3>
+                            <p>Instantly extract key info, budget, and KPIs from long client emails or briefs.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-content-flagging" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" /></svg>
+                        </div>
+                        <div>
+                            <h3>Flag Fake Content</h3>
+                            <p>Automate the process of flagging fake content on managed accounts for review.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Page: Phase 1 -->
+        <div id="page-category-1" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Phase 1: Quick Wins & Research</h1>
+                    <p>Use AI for high-effort research and reporting tasks, just much faster.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a>
+                    <span>/</span>
+                    <a href="#">Training Plan</a>
+                    <span>/</span>
+                    <span>Phase 1</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <a href="#page-solution-trending-brands" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+                        </div>
+                        <div>
+                            <h3>Identify Trending Brands</h3>
+                            <p>Find 'what's hot' by analyzing blogs and social feeds.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-competitor-scraping" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                        </div>
+                        <div>
+                            <h3>Analyze Competitor Activity</h3>
+                            <p>Scrape and analyze competitor's exclusive content.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-performance-alerts" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                        </div>
+                        <div>
+                            <h3>Merchant Performance Alerts</h3>
+                            <p>Analyze data to find poor performers and CPAi anomalies.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Page: Phase 2 -->
+        <div id="page-category-2" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Phase 2: Automation & Efficiency</h1>
+                    <p>Move from one-off tasks to automating repetitive workflows.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a>
+                    <span>/</span>
+                    <a href="#">Training Plan</a>
+                    <span>/</span>
+                    <span>Phase 2</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <a href="#page-solution-scheduled-ads" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        </div>
+                        <div>
+                            <h3>Draft Scheduled Ad Emails</h3>
+                            <p>Automate the repetitive 'Scheduled Ads' email workflow.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-asset-creation" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        </div>
+                        <div>
+                            <h3>Creative Asset Briefing</h3>
+                            <p>Auto-generate briefs for creative assets and packages.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-crm-entry" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                        </div>
+                        <div>
+                            <h3>Automate CRM Data Entry</h3>
+                            <p>Summarize call notes and automatically update CRM fields.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-merchant-onboarding" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </div>
+                        <div>
+                            <h3>Triage Merchant Onboarding</h3>
+                            <p>Screen and categorize initial merchant onboarding requests.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-new-package-comms" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                        </div>
+                        <div>
+                            <h3>Draft New Package Comms</h3>
+                            <p>Create email templates for new ad packages and opportunities.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Category Page: Phase 3 -->
+        <div id="page-category-3" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Phase 3: Advanced AI Strategy</h1>
+                    <p>Leverage AI for complex strategic tasks and data analysis.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a>
+                    <span>/</span>
+                    <a href="#">Training Plan</a>
+                    <span>/</span>
+                    <span>Phase 3</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                    <a href="#page-solution-qbr" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" /></svg>
+                        </div>
+                        <div>
+                            <h3>AI-Assisted QBR Deck Prep</h3>
+                            <p>Find the 'story' in performance data for client QBRs.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-upsell-assistant" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8C10.89 8 9.92.402 9.401 1M12 20c-1.657 0-3-.895-3-2s1.343-2 3-2 3-.895 3-2-1.343-2-3-2m0 8c1.11 0 2.08-.402 2.599-1M12 20C10.89 20 9.92-.402 9.401-1M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                        </div>
+                        <div>
+                            <h3>Portfolio Upsell Assistant</h3>
+                            <p>Identify upsell opportunities based on inventory and data.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-analyze-calls" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" /></svg>
+                        </div>
+                        <div>
+                            <h3>Analyze Sales Call Transcripts</h3>
+                            <p>Extract objections, next steps, and sentiment from calls.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-at-risk-deals" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                        </div>
+                        <div>
+                            <h3>Identify "At-Risk" Pipeline Deals</h3>
+                            <p>Find deals in your pipeline that lack recent activity or updates.</p>
+                        </div>
+                    </a>
+                    <a href="#page-solution-competitor-offers" class="card category-card flex items-start space-x-4">
+                        <div class="icon">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
+                        </div>
+                        <div>
+                            <h3>Recommend Custom Offers</h3>
+                            <p>Cross-reference competitor offers with historical brand data.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- =================== SOLUTION PAGES (ALL 15) ========================= -->
+        <!-- ===================================================================== -->
+
+        <!-- Solution 1: Identify Trending Brands -->
+        <div id="page-solution-trending-brands" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Identify Trending Brands</h1>
+                    <p>Use AI to find 'what's hot' by analyzing blogs, reports, and social feeds.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Identify Trending Brands</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Manually scouring blogs, social media, and competitor sites to find "new and trending brands." This is a high-effort, time-consuming task with no clear process.</td>
+                        <td>Use <strong>NotebookLM</strong> as a "research assistant." Upload links to key blogs, industry reports, and social feeds, then ask Gemini to "identify and list all emerging brands mentioned in these sources."</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Media Planners</span>
+                    <span class="tag tag-tool">Tool: NotebookLM</span>
+                    <span class="tag tag-phase">Phase: 1</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Set Up Your NotebookLM</h3>
+                    <ol>
+                        <li>Go to <strong>NotebookLM</strong> (notebooklm.google.com).</li>
+                        <li>Create a new "Notebook" and title it "Brand Trend Analysis."</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Add Your Sources</h3>
+                    <ul>
+                        <li>Find 5-10 of your most trusted sources for industry news (e.g., links to blogs, fashion/tech news sites, competitor "new partner" pages).</li>
+                        <li>In NotebookLM, click "Add Source" and paste in the URLs one by one. You can also upload PDFs of industry reports.</li>
+                        <li>Wait for NotebookLM to index and summarize each source.</li>
+                    </ul>
+                    <h3 class="solution-h3">Step 3: Query Your Sources</h3>
+                    <p>In the chat box at the bottom, ask Gemini specific questions about your sources. Start broad, then get specific.</p>
+                    <p><strong>Example Prompts:</strong></p>
+<pre>
+"Based on all the sources, what new or emerging brands were mentioned in the last month?"
+
+"List 10 fast-growing D2C brands in the fashion space."
+
+"Are there any new brands mentioned that are competitors to [Your Client]?"
+</pre>
+                    <h3 class="solution-h3">Step 4: Refine and Synthesize</h3>
+                    <p>Gemini will provide a list of brands and include citations. Click the citations to jump directly to the source and verify the context. Ask follow-up questions to build your list.</p>
+<pre>
+"For each of the brands you listed, provide a one-sentence summary of what they do."
+
+"Which of these brands seem to be gaining the most traction based on the articles?"
+</pre>
+                    <div class="pro-tip">
+                        <strong>Pro-Tip:</strong> Pin your best results. As Gemini gives you good answers (like a clean list of brands), hover over the response and click the "Pin" icon. This saves it to your "Noteboard" on the right, helping you build your final report.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 2: Analyze Competitor Activity -->
+        <div id="page-solution-competitor-scraping" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Analyze Competitor Activity</h1>
+                    <p>Scrape and analyze your competitor's exclusive content and partner pages.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Analyze Competitor Activity</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Manually visiting competitor websites to see what exclusive content, rewards, or partnerships they are running. This is a manual, repetitive "people resource" task.</td>
+                        <td>Use <strong>Gemini in Sheets</strong>. Paste a list of competitor URLs into a Google Sheet and use Gemini to "scrape" the key information from each page, organizing it into a clean table.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Managers</span>
+                    <span class="tag tag-tool">Tool: Gemini in Sheets</span>
+                    <span class="tag tag-phase">Phase: 1</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Prepare Your Google Sheet</h3>
+                    <ol>
+                        <li>Create a new Google Sheet.</li>
+                        <li>In Column A, list the URLs of the competitor pages you want to analyze (e.g., <code>https://competitor.com/partners</code>, <code>https://competitor.com/exclusive-offers</code>).</li>
+                        <li>In Row 1 (B1, C1, D1, etc.), create headers for the information you want to extract. For example: "Partner Name," "Offer," "Summary," "Expiry Date."</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Use the Gemini Formula</h3>
+                    <p>Gemini in Sheets doesn't have a direct "scrape" function, but you can use its generative power. In cell B2, you can try to get info, but it's often better to use Gemini's sidebar for analysis.</p>
+                    <p><strong>A better way:</strong> Use the standalone <strong>Gemini</strong> chat interface.</p>
+<pre>
+"Here are 5 URLs:
+1. https://www.youtube.com/watch?v=KsZ6tROaVOQ
+2. https://www.youtube.com/watch?v=-s7TCuCpB5c
+3. https://www.netflix.com/title/80074220
+4. https://www.channel4.com/
+5. https://www.channel5.com/
+
+Please visit each URL and extract the following information into a table:
+1. The name of the brand or partner being featured.
+2. A one-sentence summary of the exclusive offer or content.
+3. The expiration date of the offer, if mentioned."
+</pre>
+                    <h3 class="solution-h3">Step 3: For Deeper Analysis (NotebookLM)</h3>
+                    <p>If you have saved copies (PDFs) or links to competitor content, upload them to <strong>NotebookLM</strong> in a "Competitor Intel" notebook. This is more reliable than a live web scrape.</p>
+                    <p>Once uploaded, you can ask questions like:</p>
+<pre>
+"Summarize the main themes of [Competitor]'s content rewards."
+
+"What are the key differences between our content strategy and the ones in these documents?"
+</pre>
+                    <div class="pro-tip">
+                        <strong>Pro-Tip:</strong> Web scraping can be unreliable if sites block bots. For best results, use <strong>NotebookLM</strong> and upload saved web pages (you can "Print to PDF" from Chrome) or copy/paste the text content as a new Google Doc source.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 3: Merchant Performance Alerts -->
+        <div id="page-solution-performance-alerts" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Merchant Performance Alerts</h1>
+                    <p>Analyze Tableau data to find poor performers and CPAi anomalies.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Merchant Performance Alerts</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Manually exporting data from Tableau to Google Sheets, then sorting and filtering to find "poor performers," "high CPAi," or other anomalies. This is a repetitive, rules-based task.</td>
+                        <td>Use <strong>Gemini in Sheets</strong>. After pasting your Tableau data, simply ask Gemini (in the sidebar) to do the analysis for you.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Managers</span>
+                    <span class="tag tag-tool">Tool: Gemini in Sheets</span>
+                    <span class="tag tag-phase">Phase: 1</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Get Your Data</h3>
+                    <ol>
+                        <li>Export your standard merchant performance report from Tableau as a CSV or Excel file.</li>
+                        <li>Open a new Google Sheet and import your data (<code>File > Import</code>).</li>
+                        <li>Make sure your data is clean with clear headers (e.g., "Merchant Name," "CPAi," "YoY Tenancy," "GMV").</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Open the Gemini Sidebar</h3>
+                    <p>In your Google Sheet, click the "Gemini" icon (a sparkle) in the top-right corner to open the analysis sidebar. Ensure it's looking at your current data range (e.g., <code>A1:F50</code>).</p>
+                    <h3 class="solution-h3">Step 3: Ask for Insights</h3>
+                    <p>Now, just ask Gemini to perform the analysis you used to do manually.</p>
+                    <p><strong>Example Prompts:</strong></p>
+<pre>
+"Identify the 5 merchants with the highest 'CPAi'."
+
+"Which merchants have a 'YoY Tenancy' growth of less than 0%?"
+
+"Find all merchants that have a high 'CPAi' (over $10) but also low 'GMV' (under $5000)."
+
+"Create a new sheet with a list of 'poor performers' defined as [Your Criteria]."
+</pre>
+                    <h3 class="solution-h3">Step 4: Generate and Refine</h3>
+                    <p>Gemini will provide a natural language summary and often suggest "chips" for auto-generating pivot tables or charts. You can also ask it to create new columns with formulas or tag merchants based on your criteria.</p>
+                    <div class="pro-tip">
+                        <strong>Pro-Tip:</strong> Use Gemini to create the email for you. After identifying the 3 poorest performers, ask: "Draft an email to my manager summarizing the performance of these 3 merchants and suggest a follow-up action for each."
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 4: AI-Assisted QBR Deck Prep -->
+        <div id="page-solution-qbr" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>AI-Assisted QBR Deck Prep</h1>
+                    <p>Find the 'story' in performance data for your client QBRs.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>AI-Assisted QBR Deck Prep</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>"QBR Deck prep" is a high-effort, manual task. It involves pulling data from Salesforce and Tableau, pasting it into Sheets, and then trying to find a "story" for the client.</td>
+                        <td>Use <strong>Gemini in Sheets</strong> to analyze the raw data and find the story, then use <strong>Gemini in Slides</strong> (or standalone Gemini) to build the presentation.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Directors</span>
+                    <span class="tag tag-tool">Tool: Gemini in Sheets, Gemini (Standalone)</span>
+                    <span class="tag tag-phase">Phase: 3</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Consolidate Your Data</h3>
+                    <p>Paste all your raw data for the client into a single Google Sheet. This might include performance data (from Tableau), pipeline data (from Salesforce), etc. Make sure your headers are clear.</p>
+                    <h3 class="solution-h3">Step 2: Find the Story in Sheets</h3>
+                    <p>Open the Gemini sidebar in Google Sheets. Ask it to analyze the data and find the key talking points.</p>
+<pre>
+"Analyze this performance data for [Client Name] for Q3."
+
+"What are the 3 biggest wins (e.g., highest GMV campaigns)?"
+
+"What are the 3 biggest opportunities (e.g., low-performing areas to improve)?"
+
+"Generate a summary of this client's YoY performance, highlighting key trends."
+</pre>
+                    <h3 class="solution-h3">Step 3: Build the Deck with Gemini</h3>
+                    <p>Open <strong>Gemini</strong> (gemini.google.com) in a new tab. Copy the key insights and data points from your Sheet.</p>
+                    <p><strong>Example Prompt:</strong></p>
+<pre>
+"Create a 5-slide presentation outline for a QBR with [Client Name].
+
+The key message is 'Strong growth in {X}, with new opportunities in {Y}.'
+
+My data shows:
+- Total GMV: $500k (up 15% YoY)
+- Top Campaign: 'Summer Sale' ($120k GMV)
+- Underperforming Area: 'App Installs' (CPAi is 20% too high)
+- Next Steps: Re-allocate budget from 'App Installs' to 'Holiday Push'.
+
+For each slide, provide a title, 3-4 bullet points, and a suggestion for a chart (e.g., 'Bar chart of GMV by month')."
+</pre>
+                    <h3 class="solution-h3">Step 4: Assemble and Refine</h3>
+                    <p>Gemini will generate the full text content for your slide deck. Copy this text into your company's Google Slides template. Use the "suggested chart" notes to quickly build your data visualizations.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 5: Draft Scheduled Ad Emails -->
+        <div id="page-solution-scheduled-ads" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Draft Scheduled Ad Emails</h1>
+                    <p>Automate the repetitive 'Scheduled Ads' email workflow.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Draft Scheduled Ad Emails</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>The "Scheduled ads workflow" is a repetitive, manual task. It involves copying ad details (like <code>ad_copy_1</code>, <code>start_date</code>) into a templated email for client approval.</td>
+                        <td>Use <strong>Gemini in Gmail</strong> ("Help me write") with a detailed prompt. Provide the variables, and Gemini will draft the full email in the correct tone.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Media Planners</span>
+                    <span class="tag tag-tool">Tool: Gemini in Gmail</span>
+                    <span class="tag tag-phase">Phase: 2</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Open Gmail and Activate Gemini</h3>
+                    <ol>
+                        <li>In Gmail, click "Compose."</li>
+                        <li>In the new email window, click the "Help me write" button (pencil with a sparkle).</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Provide a Detailed Prompt</h3>
+                    <p>This is the key. Instead of writing the email, you are writing *instructions* for Gemini. Be specific and provide all the data points.</p>
+                    <p><strong>Example Prompt:</strong></p>
+<pre>
+"Write a professional email to our client, [Client Name].
+
+The subject line should be: FOR APPROVAL: Scheduled Ads for [Date Range]
+
+The email needs to inform them that their upcoming ads are scheduled and need their final approval.
+
+Here are the details to include in a clear, bulleted list:
+- Campaign Name: Summer Splash Sale
+- Ad Copy 1: 'Get 20% off all swimwear!'
+- Ad Copy 2: 'Free shipping on orders over $50.'
+- Start Date: July 15
+- End Date: July 21
+- Placements: Homepage Banner, Email Newsletter
+
+Please ask them to reply with 'Approved' by end of day Friday."
+</pre>
+                    <h3 class="solution-h3">Step 3: Generate, Refine, and Send</h3>
+                    <p>Click "Create." Gemini will generate a perfectly formatted draft. You can use the "Refine" button to make it more formal, or shorter/longer, before clicking "Insert" and sending.</p>
+                    <div class="pro-tip">
+                        <strong>Pro-Tip:</strong> For even faster work, create a Google Doc with 5-10 of your best prompt templates. When you need to send a "Scheduled Ad" email, just copy your template, fill in the blanks, and paste it into Gemini.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 6: Portfolio Upsell Assistant -->
+        <div id="page-solution-upsell-assistant" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Portfolio Upsell Assistant</h1>
+                    <p>Identify upsell opportunities based on inventory and performance data.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Portfolio Upsell Assistant</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>AMs need an "Upsell assistant" to analyze available inventory, YoY tenancy, and CPAi data to find portfolio opportunities. (Specific request from Phil).</td>
+                        <td>Use <strong>NotebookLM</strong>. Create a notebook for your portfolio and upload all relevant data: inventory reports (PDF/TXT), performance data (exported from Sheets), and client briefs (GDocs).</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Managers</span>
+                    <span class="tag tag-tool">Tool: NotebookLM</span>
+                    <span class="tag tag-phase">Phase: 3</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Create Your "Upsell" Notebook</h3>
+                    <ol>
+                        <li>Go to <strong>NotebookLM</strong> and create a new notebook titled "Q3 Upsell Opportunities."</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Upload All Your Data Sources</h3>
+                    <p>This is the most important step. "Ground" Gemini on *your* data.</p>
+                    <ul>
+                        <li><strong>Source 1 (Inventory):</strong> Get the latest "Available Inventory" report. If it's a CSV, save it as a PDF or Google Doc. Upload it.</li>
+                        <li><strong>Source 2 (Performance):</strong> Export your team's "YoY Tenancy/CPAi data" from Tableau/Sheets. Upload this as another source.</li>
+                        <li><strong>Source 3 (Client Info):</strong> If you have GDocs with client goals or past performance, add those URLs too.</li>
+                    </ul>
+                    <h3 class="solution-h3">Step 3: Query Your Data for Opportunities</h3>
+                    <p>Now, chat with your data. Ask NotebookLM to cross-reference your sources to find opportunities you would have to find manually.</p>
+                    <p><strong>Example Prompts:</strong></p>
+<pre>
+"Based on the 'Available Inventory' report, what premium placements are unsold for July?"
+
+"Cross-reference the 'YoY Tenancy' data with the 'Available Inventory.' Which clients have high YoY growth but are NOT currently booked for the 'Homepage Banner' in July?"
+
+"Look at [Client Name]'s performance data. Their CPAi is excellent. What available inventory matches their past successful campaigns?"
+
+"Generate a list of 3 upsell opportunities, formatted as:
+1. Client: [Client Name]
+2. Opportunity: [e.g., 'Book Q3 Homepage Banner']
+3. Justification: [e.g., 'They have 30% YoY growth and this inventory is currently available.']"
+</pre>
+                    <div class="pro-tip">
+                        <strong>Pro-Tip:</strong> Use the "Pin" feature to save the good opportunities Gemini finds. You can then ask NotebookLM to "Draft an email to [Client Name] proposing the upsell opportunity you just found, highlighting their strong YoY performance as the reason."
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 7: Creative Asset Briefing -->
+        <div id="page-solution-asset-creation" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Creative Asset Briefing</h1>
+                    <p>Auto-generate detailed briefs for creative assets and new packages.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Creative Asset Briefing</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>The "Creative bottleneck." Manually writing detailed briefs for the design team to create assets (banners, copy) for new packages. This is high-effort and repetitive.</td>
+                        <td>Use <strong>standalone Gemini</strong>. Create a "master prompt" that includes your standard creative brief template. You just fill in the variables, and Gemini writes the entire brief.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Media Planners, Account Managers</span>
+                    <span class="tag tag-tool">Tool: Gemini (Standalone)</span>
+                    <span class="tag tag-phase">Phase: 2</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Find Your Master Prompt</h3>
+                    <p>Your "master prompt" is just your existing creative brief, but formatted as an instruction for Gemini. Save this template in a Google Doc for easy access.</p>
+                    <p><strong>Master Prompt Template:</strong></p>
+<pre>
+"You are a helpful assistant writing a creative brief for my design team.
+Please generate a complete, professional brief based on the following template and variables. Be clear, concise, and inspiring.
+
+**CREATIVE BRIEF**
+
+* **Project Name:** [Variable: e.g., 'Summer 2024 Travel Package']
+* **Key Message:** [Variable: e.g., 'Book your summer getaway now and save 15%']
+* **Target Audience:** [Variable: e.g., 'Families and couples looking for domestic travel']
+* **Asset List (Deliverables):**
+    * [Variable 1: e.g., '1x Homepage Banner (1600x400px)']
+    * [Variable 2: e.g., '1x Email Header (600x200px)']
+    * [Variable 3: e.g., '2x Social Media Squares (1080x1080px)']
+* **Call to Action (CTA):** [Variable: e.g., 'Book Now']
+* **Mandatories (Must-Haves):** [Variable: e.g., 'Must include client logo and use attached brand colors.']
+* **Deadline:** [Variable: e.g., 'Next Friday']
+
+Please write the brief."
+</pre>
+                    <h3 class="solution-h3">Step 2: Fill in the Blanks</h3>
+                    <p>When you have a new project, copy your master prompt into the <strong>Gemini</strong> chat window. Fill in all the `[Variable]` sections with your new project's details.</p>
+                    <h3 class="solution-h3">Step 3: Generate and Send</h3>
+                    <p>Hit "Enter." Gemini will generate a perfectly formatted, professional-sounding brief. Copy this output and send it to your design team via email or your project management tool.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 8: Automate CRM Data Entry -->
+        <div id="page-solution-crm-entry" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Automate CRM Data Entry</h1>
+                    <p>Analyze unstructured call notes and summarize them for CRM fields.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Automate CRM Data Entry</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Manually summarizing call notes and copying/pasting key facts (like budget, next steps, contact info) into specific CRM fields. This is a low-skill, time-consuming task.</td>
+                        <td>Use <strong>standalone Gemini</strong>. Paste your messy, unstructured call notes into Gemini and ask it to extract the key information in a structured format, ready for copy/paste.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Managers, Account Directors</span>
+                    <span class="tag tag-tool">Tool: Gemini (Standalone)</span>
+                    <span class="tag tag-phase">Phase: 2</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Get Your Raw Notes</h3>
+                    <p>After a client call, take your messy notes. It doesn't matter if they are in a GDoc, email, or text file. Copy the entire block of text.</p>
+                    <p><strong>Example Raw Notes:</strong></p>
+<pre>
+"Call with Jane from ClientCorp - went well.
+She said budget is prob around $50k for Q4, maybe $75k if we include app installs.
+Main contact is her, jane@client.com, but also cc mark.p@client.com.
+They are worried about competitor X.
+Next step is I need to send a proposal by next Tuesday, EOD.
+Follow up meeting set for Thurs 11/20 at 2pm."
+</pre>
+                    <h3 class="solution-h3">Step 2: Use a "Structured Output" Prompt</h3>
+                    <p>Go to <strong>Gemini</strong> (gemini.google.com). Paste your notes inside a "master prompt" that asks for the exact output you need for your CRM (Salesforce, etc.).</p>
+                    <p><strong>Example Prompt:</strong></p>
+<pre>
+"Please analyze the following call notes and extract the key information into a structured format. I need this to update my CRM.
+
+**Call Notes:**
+[Paste your messy notes here]
+
+**Output Format Needed:**
+* **Summary:** (A one-sentence summary of the call)
+* **Contact Name:**
+* **Contact Email(s):**
+* **Budget:** (Be specific)
+* **Key Objections/Concerns:**
+* **Next Steps (for me):**
+* **Next Meeting:**
+"
+</pre>
+                    <h3 class="solution-h3">Step 3: Copy and Paste</h3>
+                    <p>Gemini will generate a perfectly clean, structured output. You can now easily copy and paste each field into the correct field in Salesforce, turning 5 minutes of work into 30 seconds.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 9: Analyze Sales Call Transcripts -->
+        <div id="page-solution-analyze-calls" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Analyze Sales Call Transcripts</h1>
+                    <p>Extract objections, sentiment, and next steps from call recordings.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Analyze Sales Call Transcripts</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>You have transcripts from Google Meet recordings but no time to re-read them. You need to quickly find key takeaways, client objections, and agreed-upon next steps.</td>
+                        <td>Use <strong>NotebookLM</strong>. Upload the GDoc or text file of your call transcript, then ask Gemini questions about the conversation.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Directors, Account Managers</span>
+                    <span class="tag tag-tool">Tool: NotebookLM, Gemini in Meet</span>
+                    <span class="tag tag-phase">Phase: 3</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Option 1: The Easy Way (Gemini in Meet)</h3>
+                    <p>If your company has <strong>Gemini for Google Workspace</strong>, this is automatic.</p>
+                    <ol>
+                        <li>Join your Google Meet call.</li>
+                        <li>When the call is over, Google will automatically generate a summary, list action items, and provide key takeaways. This will often be emailed to you.</li>
+                    </ol>
+                    <h3 class="solution-h3">Option 2: The Manual Way (NotebookLM)</h3>
+                    <p>If you only have a raw transcript (e.g., from a different recording service, or a GDoc saved from Meet), use NotebookLM.</p>
+                    <ol>
+                        <li>Go to <strong>NotebookLM</strong> and create a new notebook (e.g., "Client Calls").</li>
+                        <li>Upload the GDoc, PDF, or .txt file of your call transcript.</li>
+                        <li>Wait for it to be indexed.</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 3: Ask Key Questions</h3>
+                    <p>Chat with your transcript to find the important moments.</p>
+<pre>
+"Summarize this conversation in 3 bullet points."
+
+"What were the main objections or concerns raised by the client?"
+
+"What were the exact next steps and action items agreed upon at the end of the call? List who is responsible for each."
+
+"What was the overall sentiment of the client? Were they positive or negative?"
+</pre>
+                    <div class="pro-tip">
+                        <strong>Pro-Tip:</strong> Upload *multiple* call transcripts with the same client into one Notebook. You can then ask questions across all calls, like: "Track the client's sentiment about {Project X} over the last 3 calls. Are they becoming more or less positive?"
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solution 10: Identify "At-Risk" Pipeline Deals -->
+        <div id="page-solution-at-risk-deals" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Identify "At-Risk" Pipeline Deals</h1>
+                    <p>Analyze your pipeline export to find deals that lack recent activity.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Identify "At-Risk" Pipeline Deals</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Manually sorting a large pipeline report in Sheets to find "at-risk" deals. This usually means looking for deals in late stages with no recent activity or future meetings set.</td>
+                        <td>Use <strong>Gemini in Sheets</strong>. Paste your Salesforce pipeline export, then use the Gemini sidebar to ask natural language questions to find the at-risk deals.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Directors</span>
+                    <span class="tag tag-tool">Tool: Gemini in Sheets</span>
+                    <span class="tag tag-phase">Phase: 3</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Get Your Pipeline Data</h3>
+                    <ol>
+                        <li>Export your pipeline report from Salesforce as a CSV.</li>
+                        <li>Import it into a new Google Sheet.</li>
+                        <li>Ensure you have headers like: "Opportunity Name," "Stage," "Amount," "Close Date," and "Last Activity Date."</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Use the Gemini Sidebar for Analysis</h3>
+                    <p>Open the Gemini sidebar in your Sheet.</p>
+                    <p><strong>Example Prompts:</strong></p>
+<pre>
+"Today's date is [November 12, 2025].
+
+Find all opportunities where the 'Stage' is 'Proposal' or 'Negotiation' AND the 'Last Activity Date' is more than 14 days ago."
+
+"List all deals with a 'Close Date' in the next 30 days that do NOT have a 'Next Step' or 'Next Meeting' listed."
+
+"Which 3 opportunities have the highest 'Amount' but have a 'Last Activity Date' from before October 1st?"
+</pre>
+                    <h3 class="solution-h3">Step 3: Generate a Priority List</h3>
+                    <p>Ask Gemini to create a new sheet with your action items.</p>
+<pre>
+"Create a new sheet named 'At-Risk Deals' with the 'Opportunity Name' and 'Account Manager' for all the deals you just found."
+
+"Draft an email to my team summarizing these at-risk deals and ask for a status update on each."
+</pre>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 11: Summarize Client Briefs -->
+        <div id="page-solution-summarize-client-brief" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Summarize Client Briefs & Emails</h1>
+                    <p>Instantly extract key info, budget, and KPIs from long client emails or briefs.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Summarize Client Briefs & Emails</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Receiving a long, multi-page client brief (PDF or GDoc) or a rambling email with no clear structure. You have to re-read it multiple times to find the actual deliverables, budget, and KPIs.</td>
+                        <td>Use <strong>NotebookLM</strong>. Upload the GDoc, PDF, or copy-paste the email text, then ask Gemini to instantly extract the key information.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: All Roles</span>
+                    <span class="tag tag-tool">Tool: NotebookLM</span>
+                    <span class="tag tag-phase">Phase: 0 (Super Easy)</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Add Your Source to NotebookLM</h3>
+                    <ol>
+                        <li>Go to <strong>NotebookLM</strong> and create a new notebook (e.g., "[Client Name] Brief").</li>
+                        <li>Upload the brief (PDF, GDoc link, or copy-paste text).</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Ask for the Summary</h3>
+                    <p>Once the source is indexed, simply ask for the information you need in the chat box.</p>
+                    <p><strong>Example Prompts:</strong></p>
+<pre>
+"Summarize this brief in 5 bullet points."
+
+"Extract the following key information into a table:
+- Budget
+- Key KPIs
+- Target Audience
+- Deliverables
+- Key Dates"
+
+"What is the main call to action for this campaign?"
+
+"Are there any mandatory requirements or constraints I need to be aware of?"
+</pre>
+                    <h3 class="solution-h3">Step 3: Pin and Use</h3>
+                    <p>Gemini will provide a clean, structured summary with citations. Pin this response. You now have a perfect summary to use for your internal kickoff or creative brief, saving you 20 minutes of reading.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 12: Flag Fake Content -->
+        <div id="page-solution-content-flagging" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Flag Fake Content</h1>
+                    <p>Automate the process of flagging fake content on managed accounts.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Flag Fake Content</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Manually identifying and flagging fake content (e.g., non-working coupon codes, suspicious offers) on managed accounts, which is then reported to AMs.</td>
+                        <td>Use <strong>Gemini in Sheets</strong>. Export a list of content/offers from your system, then use Gemini to "grade" or "check" them against known rules.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Account Managers</span>
+                    <span class="tag tag-tool">Tool: Gemini in Sheets</span>
+                    <span class="tag tag-phase">Phase: 0 (Super Easy)</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Get Your Content List</h3>
+                    <p>Export a list of recently added content or coupon codes into a Google Sheet. You should have columns like "Merchant," "Offer Title," "Coupon Code," and "Terms."</p>
+                    <h3 class="solution-h3">Step 2: Use the Gemini Sidebar</h3>
+                    <p>Open the Gemini sidebar in your Sheet.</p>
+                    <p><strong>Example Prompts:</strong></p>
+<pre>
+"Review the 'Offer Title' column. Are there any titles that seem suspicious or use spammy language like '100% Free' or 'Guaranteed'?"
+
+"I have a list of known fake coupon codes: [Code1, Code2]. Check the 'Coupon Code' column and identify any rows that match this list."
+
+"Create a new column called 'Needs Review'. Place 'TRUE' in this column if the 'Terms' text is less than 10 words long."
+</pre>
+                    <h3 class="solution-h3">Step 3: Filter and Report</h3>
+                    <p>Gemini will help you identify or tag the suspicious content. You can then filter for these rows and send the list to the Account Managers for manual review and removal.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 13: Triage Merchant Onboarding -->
+        <div id="page-solution-merchant-onboarding" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Triage Merchant Onboarding</h1>
+                    <p>Screen and categorize initial merchant onboarding requests from emails.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Triage Merchant Onboarding</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>The "Merchant onboarding flow" is manual, starting with requests from an inbox. The task is to screen these initial requests and categorize them for the right team.</td>
+                        <td>Use <strong>Gemini in Gmail</strong> or <strong>standalone Gemini</strong>. Copy/paste the new merchant request email and ask Gemini to summarize it and identify which team should handle it.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: All Roles</span>
+                    <span class="tag tag-tool">Tool: Gemini in Gmail, Gemini (Standalone)</span>
+                    <span class="tag tag-phase">Phase: 2</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Receive the Onboarding Email</h3>
+                    <p>When a new email arrives in the "onboarding" inbox, copy the body of the email.</p>
+                    <h3 class="solution-h3">Step 2: Use Gemini to Triage</h3>
+                    <p>Open <strong>Gemini</strong> (gemini.google.com) and use a prompt to analyze the request.</p>
+                    <p><strong>Example Prompt:</strong></p>
+<pre>
+"Analyze the following new merchant request. Based on our rules, please triage it.
+
+**Rules:**
+- If it's a 'Full' (managed) merchant, assign to 'Account Management Team'.
+- If it's a 'Ghost' (unmanaged) merchant, assign to 'Support Team'.
+- If the request is missing key info (like website URL or contact), flag as 'Incomplete'.
+
+**Email Text:**
+[Paste the email from the merchant here]
+
+**Output Needed:**
+* **Summary:** (One-sentence summary)
+* **Request Type:** (Full, Ghost, or Incomplete)
+* **Assigned Team:** (Account Management or Support)
+* **Missing Info:** (If any)
+"
+</pre>
+                    <h3 class="solution-h3">Step 3: Forward to the Correct Team</h3>
+                    <p>Gemini will give you a clean summary. You can now forward the original email to the correct team ("Account Management" or "Support") with Gemini's summary pasted at the top.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 14: Draft New Package Comms -->
+        <div id="page-solution-new-package-comms" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Draft New Package Comms</h1>
+                    <p>Create email templates for new ad packages and opportunities.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Draft New Package Comms</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Manually writing emails to clients about "new packages" or "new ad opportunities." This is a repetitive task that requires a persuasive, professional tone.</td>
+                        <td>Use <strong>Gemini in Gmail</strong> ("Help me write"). Give Gemini the details of the new package, and it will draft a persuasive sales email for you.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Media Planners, Account Directors</span>
+                    <span class="tag tag-tool">Tool: Gemini in Gmail</span>
+                    <span class="tag tag-phase">Phase: 2</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Open Gmail and Activate Gemini</h3>
+                    <ol>
+                        <li>In Gmail, click "Compose."</li>
+                        <li>Click the "Help me write" button.</li>
+                    </ol>
+                    <h3 class="solution-h3">Step 2: Provide the Package Details</h3>
+                    <p>Give Gemini all the raw information about the new package.</p>
+                    <p><strong>Example Prompt:</strong></p>
+<pre>
+"Write a persuasive email to our clients about a new ad package we're offering.
+
+* **Package Name:** 'Q4 Holiday Boost'
+* **Key Benefit:** Get premium placement during the busiest shopping season (Black Friday - Christmas).
+* **Features:**
+    * 1x Homepage Banner placement
+    * 2x Dedicated Email Newsletter features
+    * 'Top of Category' placement for 30 days
+* **Price:** $25,000 (or $20,000 'Early Bird' if booked by Oct 31)
+* **Call to Action:** Ask them to reply to book a 15-min call to discuss.
+* **Tone:** Professional, exciting, and slightly urgent (due to limited inventory)."
+</pre>
+                    <h3 class="solution-h3">Step 3: Generate and Refine</h3>
+                    <p>Gemini will generate an excellent sales email. You can use the "Refine" button to make it more persuasive or add more "urgency." When ready, insert it, add your client list, and send.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Solution 15: Recommend Custom Offers -->
+        <div id="page-solution-competitor-offers" class="page">
+            <header class="solution-header">
+                <div class="max-w-5xl mx-auto">
+                    <h1>Recommend Custom Offers</h1>
+                    <p>Cross-reference competitor offers with historical brand data in NotebookLM.</p>
+                </div>
+            </header>
+            <div class="page-content">
+                <div class="breadcrumbs">
+                    <a href="#">Home</a> <span>/</span> <span>Recommend Custom Offers</span>
+                </div>
+                <table class="solution-table">
+                    <tr>
+                        <th>The Problem</th>
+                        <th>The AI Solution</th>
+                    </tr>
+                    <tr>
+                        <td>A high-effort task to browse competitor offers and cross-reference them with historical brand info (like AOV, discount richness) to recommend custom exclusives.</td>
+                        <td>Use <strong>NotebookLM</strong>. Upload sources for competitor offers (PDFs, GDocs) AND your own brand's historical performance data. Then, ask Gemini to find the gaps and recommend new offers.</td>
+                    </tr>
+                </table>
+                <div class="tag-container">
+                    <span class="tag tag-role">Role: Merchandising, Account Directors</span>
+                    <span class="tag tag-tool">Tool: NotebookLM</span>
+                    <span class="tag tag-phase">Phase: 3</span>
+                </div>
+                <hr class="solution-hr">
+                <div class="solution-content">
+                    <h2 class="solution-h2">Step-by-Step Training Workflow</h2>
+                    <h3 class="solution-h3">Step 1: Create Your "Offers" Notebook</h3>
+                    <p>In <strong>NotebookLM</strong>, create a new notebook titled "Custom Offer Strategy."</p>
+                    <h3 class="solution-h3">Step 2: Upload Your Data Sources</h3>
+                    <ul>
+                        <li><strong>Source 1 (Competitors):</strong> Create a GDoc or PDF with examples of competitor offers you've found (e.g., "Competitor A is offering 20% off," "Competitor B is doing a 'Buy 1 Get 1'"). Upload it.</li>
+                        <li><strong>Source 2 (Your Data):</strong> Export your own brand's historical data (AOV, best/worst performing discount types, etc.) from Tableau/Sheets into a GDoc or PDF. Upload it.</li>
+                    </ul>
+                    <h3 class="solution-h3">Step 3: Ask for Recommendations</h3>
+                    <p>Now, ask Gemini to act as a strategist and cross-reference your sources.</p>
+<pre>
+"Analyze my historical data. What was our most successful type of offer last quarter?"
+
+"Look at the competitor offers. What are they doing that we are not?"
+
+"Given that our AOV is [$X] and our most successful offers are [Y], and competitors are doing [Z], recommend 3 new, custom exclusive offers we could test."
+
+"For each recommendation, explain *why* it would be effective, based on the sources."
+</pre>
+                    <div class="pro-tip">
+                        <strong>Pro-Tip:</strong> Upload a GDoc of your brand's "style guide" or "voice and tone" as a source. Then you can ask: "Draft the ad copy for these new offers, ensuring you follow our brand's 'playful and premium' tone."
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- /end #app -->
+
+    <!-- ===================================================================== -->
+    <!-- =================== AI HELPER CHAT WIDGET ========================= -->
+    <!-- ===================================================================== -->
+
+    <!-- Chat Widget Button -->
+    <div id="chat-widget-button">
+        <button class="flex items-center justify-center w-16 h-16 bg-indigo-700 rounded-full shadow-lg text-white" aria-label="Open AI Helper">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chat-modal" class="card"> <!-- Re-using 'card' class for style -->
+        <!-- Header -->
+        <div class="flex items-center justify-between p-4 bg-indigo-700 text-white rounded-t-lg">
+            <h3 class="font-semibold text-lg">AI Workflow Helper</h3>
+            <button id="close-chat-modal" class="text-indigo-200 hover:text-white" aria-label="Close chat">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+        <!-- Chat Body -->
+        <div id="chat-log" class="bg-white">
+            <!-- Welcome Message -->
+            <div class="chat-message bot">
+                Hi! I'm an AI assistant. How can I help you? Try asking, "I need to prep for a QBR" or "How can I find new brands?" to find a matching workflow.
+            </div>
+        </div>
+        <!-- Input -->
+        <div class="p-4 border-t border-gray-200 bg-gray-50 rounded-b-lg">
+            <div class="relative">
+                <input type="text" id="chat-input" class="w-full p-3 pr-16 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ask about a workflow...">
+                <button id="chat-send" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700" aria-label="Send message">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = document.getElementById('app');
+            const pages = document.querySelectorAll('.page');
+            const homePage = document.getElementById('page-home');
+            const body = document.body;
+
+            const tabBtnWorkflows = document.getElementById('tab-btn-workflows');
+            const tabBtnTraining = document.getElementById('tab-btn-training');
+            const tabContentWorkflows = document.getElementById('tab-content-workflows');
+            const tabContentTraining = document.getElementById('tab-content-training');
+            
+            const searchInput = document.getElementById('search-input');
+            const searchableContent = document.querySelector('.searchable-content');
+            const allSolutionCards = searchableContent.querySelectorAll('.solution-card');
+            const allCategoryHeaders = searchableContent.querySelectorAll('.workflow-category-header');
+            const noResultsMessage = document.getElementById('no-results');
+
+            // --- THEME & TAB SWITCHING ---
+            function setDashboardTheme(theme) {
+                if (theme === 'training') {
+                    body.classList.remove('theme-workflows');
+                    body.classList.add('theme-training');
+                    
+                    tabBtnTraining.classList.add('active');
+                    tabBtnTraining.classList.remove('inactive');
+                    tabBtnWorkflows.classList.add('inactive');
+                    tabBtnWorkflows.classList.remove('active');
+                    
+                    tabContentTraining.classList.add('active');
+                    tabContentWorkflows.classList.remove('active');
+                    searchInput.placeholder = "Search (disabled for Training Plan)";
+                    searchInput.disabled = true;
+                } else {
+                    // Default to workflows
+                    body.classList.remove('theme-training');
+                    body.classList.add('theme-workflows');
+                    
+                    tabBtnWorkflows.classList.add('active');
+                    tabBtnWorkflows.classList.remove('inactive');
+                    tabBtnTraining.classList.add('inactive');
+                    tabBtnTraining.classList.remove('active');
+
+                    tabContentWorkflows.classList.add('active');
+                    tabContentTraining.classList.remove('active');
+                    searchInput.placeholder = "Search for a solution (e.g., 'QBR', 'email', 'research')...";
+                    searchInput.disabled = false;
+                }
+            }
+
+            tabBtnWorkflows.addEventListener('click', () => setDashboardTheme('workflows'));
+            tabBtnTraining.addEventListener('click', () => setDashboardTheme('training'));
+
+            // --- ROUTER ---
+            function showPage(hash) {
+                // Default to home if no hash
+                if (!hash || hash === '#') {
+                    hash = '#page-home';
+                }
+
+                // Find the target page
+                const targetPage = document.getElementById(hash.substring(1));
+                
+                if (!targetPage) {
+                    console.warn(`Page not found for hash: ${hash}. Defaulting to home.`);
+                    hash = '#page-home';
+                }
+                
+                // --- THEME LOGIC ---
+                // This is the fix. We check the *type* of page we are navigating to.
+                if (hash.startsWith('#page-category')) {
+                    // Category pages (from the timeline) get the training theme
+                    body.classList.remove('theme-workflows');
+                    body.classList.add('theme-training');
+                } else if (hash.startsWith('#page-solution')) {
+                    // Solution pages (from workflows) get the workflow theme
+                    body.classList.remove('theme-training');
+                    body.classList.add('theme-workflows');
+                } else if (hash === '#page-home') {
+                    // Homepage handles its own theme via tabs, default to workflows
+                    setDashboardTheme('workflows');
+                }
+                
+                // Deactivate all pages
+                pages.forEach(page => page.classList.remove('active'));
+
+                // Activate the target page
+                const activePage = document.querySelector(hash) || homePage;
+                activePage.classList.add('active');
+                
+                // Scroll to top
+                window.scrollTo(0, 0);
+            }
+
+            // --- SEARCH FUNCTIONALITY ---
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase().trim();
+                let resultsFound = false;
+
+                // 1. Filter Solution Cards
+                allSolutionCards.forEach(card => {
+                    const cardText = card.textContent.toLowerCase();
+                    const matches = cardText.includes(query);
+                    card.style.display = matches ? 'flex' : 'none'; // Use flex for card layout
+                    if(matches) resultsFound = true;
+                });
+
+                // 2. Hide/Show Category Headers
+                allCategoryHeaders.forEach(header => {
+                    // Find the next element, which is the grid of cards
+                    const cardGrid = header.nextElementSibling;
+                    if (!cardGrid || !cardGrid.classList.contains('grid')) return;
+
+                    // Check if any *visible* cards are in this grid
+                    const visibleCardsInGrid = Array.from(cardGrid.querySelectorAll('.solution-card')).some(
+                        card => card.style.display !== 'none'
+                    );
+                    
+                    // Hide header if no cards in its grid are visible
+                    header.style.display = visibleCardsInGrid ? 'block' : 'none';
+                });
+
+                // 3. Show "No Results" message
+                if (resultsFound) {
+                    noResultsMessage.classList.remove('show');
+                } else {
+                    noResultsMessage.classList.add('show');
+                }
+            });
+
+            // --- EVENT LISTENERS (ROUTING) ---
+            
+            // Listen for hash changes
+            window.addEventListener('hashchange', () => showPage(window.location.hash));
+            
+            // Initial page load
+            showPage(window.location.hash);
+            
+            // Handle all link clicks dynamically
+            app.addEventListener('click', (e) => {
+                let target = e.target;
+                // Find the nearest <a> tag
+                while(target && target.tagName !== 'A') {
+                    target = target.parentElement;
+                }
+
+                if (target && target.tagName === 'A') {
+                    const href = target.getAttribute('href');
+                    // Only handle internal hash links
+                    if (href && href.startsWith('#')) {
+                        e.preventDefault();
+                        window.location.hash = href;
+                    }
+                }
+            });
+            
+            // --- AI HELPER CHAT WIDGET LOGIC ---
+            
+            // Chat UI Elements
+            const chatButton = document.getElementById('chat-widget-button');
+            const chatModal = document.getElementById('chat-modal');
+            const closeChatButton = document.getElementById('close-chat-modal');
+            const chatLog = document.getElementById('chat-log');
+            const chatInput = document.getElementById('chat-input');
+            const chatSend = document.getElementById('chat-send');
+            
+            // Gemini API settings
+            const apiKey = ""; // Per instructions, leave empty string
+            const model = "gemini-2.5-flash-preview-09-2025";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+            
+            // The "knowledge base" for the AI
+            const solutionsList = `
+                - #page-solution-trending-brands: Identify Trending Brands
+                - #page-solution-competitor-scraping: Analyze Competitor Activity
+                - #page-solution-competitor-offers: Recommend Custom Offers
+                - #page-solution-scheduled-ads: Draft Scheduled Ad Emails
+                - #page-solution-asset-creation: Creative Asset Briefing
+                - #page-solution-crm-entry: Automate CRM Data Entry
+                - #page-solution-merchant-onboarding: Triage Merchant Onboarding
+                - #page-solution-new-package-comms: Draft New Package Comms
+                - #page-solution-performance-alerts: Merchant Performance Alerts
+                - #page-solution-qbr: AI-Assisted QBR Deck Prep
+                - #page-solution-upsell-assistant: Portfolio Upsell Assistant
+                - #page-solution-analyze-calls: Analyze Sales Call Transcripts
+                - #page-solution-at-risk-deals: Identify "At-Risk" Pipeline Deals
+                - #page-solution-summarize-client-brief: Summarize Client Briefs
+                - #page-solution-content-flagging: Flag Fake Content
+            `;
+            
+            // The system prompt to guide the AI
+            const systemInstruction = {
+                parts: [{ text: `
+                    You are a helpful and friendly AI assistant for the "Sales AI Solution Hub."
+                    Your ONLY job is to help users find the right workflow solution for their task.
+                    You are NOT a general-purpose chatbot. Do not answer off-topic questions.
+                    If the user asks an off-topic question, politely steer them back by saying, "I can only help with finding sales workflows. What task are you trying to do?"
+                    
+                    When a user describes a task, find the best-matching solution(s) from this list:
+                    ${solutionsList}
+                    
+                    Respond conversationally.
+                    - If you find a match, explain *why* it matches and provide the solution title as a link in this exact format: <a href="#page-solution-id">Solution Title</a>
+                    - If you find multiple, list them with links.
+                    - If you don't find a clear match, ask a clarifying question to understand their task better.
+                    
+                    Example:
+                    User: "I need to prep for my QBR."
+                    Bot: "I can help with that! The <a href="#page-solution-qbr">AI-Assisted QBR Deck Prep</a> workflow will show you how to use AI to find the 'story' in your data and build your deck."
+                `}]
+            };
+
+            let chatHistory = []; // We won't really maintain history for this simple bot
+
+            function toggleChat(show) {
+                if (show) {
+                    chatModal.classList.add('show');
+                } else {
+                    chatModal.classList.remove('show');
+                }
+            }
+
+            function addChatMessage(message, type = 'bot', id = null) {
+                const msgDiv = document.createElement('div');
+                msgDiv.classList.add('chat-message', type);
+                if (id) msgDiv.id = id;
+                
+                // Sanitize and format links
+                if (type === 'bot') {
+                    // Simple regex to find <a href="#hash">Text</a> and ensure it works
+                    message = message.replace(
+                        /<a href="([^"]+)">([^<]+)<\/a>/g,
+                        '<a href="$1" class="text-indigo-600 font-semibold underline hover:text-indigo-800">$2</a>'
+                    );
+                }
+                
+                msgDiv.innerHTML = message;
+                chatLog.appendChild(msgDiv);
+                // Scroll to bottom
+                chatLog.scrollTop = chatLog.scrollHeight;
+            }
+            
+            async function handleChatSend() {
+                const userQuery = chatInput.value.trim();
+                if (!userQuery) return;
+
+                addChatMessage(userQuery, 'user');
+                chatInput.value = '';
+                chatSend.disabled = true;
+
+                addChatMessage("Bot is typing...", 'bot', 'typing-indicator');
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: systemInstruction,
+                };
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`API Error: ${response.statusText}`);
+                    }
+
+                    const result = await response.json();
+                    const botResponse = result.candidates[0].content.parts[0].text;
+                    
+                    // Remove typing indicator
+                    const typingIndicator = document.getElementById('typing-indicator');
+                    if (typingIndicator) typingIndicator.remove();
+                    
+                    addChatMessage(botResponse, 'bot');
+
+                } catch (error) {
+                    console.error("Gemini API Error:", error);
+                    // Remove typing indicator
+                    const typingIndicator = document.getElementById('typing-indicator');
+                    if (typingIndicator) typingIndicator.remove();
+                    
+                    addChatMessage("Sorry, I'm having trouble connecting to the AI. Please try again in a moment.", 'bot');
+                } finally {
+                    chatSend.disabled = false;
+                }
+            }
+            
+            // --- Event Listeners (CHAT) ---
+            chatButton.addEventListener('click', () => toggleChat(true));
+            closeChatButton.addEventListener('click', () => toggleChat(false));
+            chatSend.addEventListener('click', handleChatSend);
+            chatInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    handleChatSend();
+                }
+            });
+            
+            // Close chat when clicking a link inside it
+            chatLog.addEventListener('click', (e) => {
+                if (e.target.tagName === 'A') {
+                    toggleChat(false);
+                    // The main router will handle the hash change
+                }
+            });
+
+        });
+    </script>
+
+</body>
+</html>
